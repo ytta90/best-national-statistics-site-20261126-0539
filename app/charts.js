@@ -35,8 +35,35 @@ export function lineChart({ labels, values, width = 640, height = 260, color = '
   s += `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
   values.forEach((v, i) => {
     s += `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="#ffffff" stroke="${color}" stroke-width="2"/>`;
-    s += `<text x="${x(i)}" y="${y(v) - 10}" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">${fmtShort(v)}${unit}</text>`;
+    s += `<text x="${x(i)}" y="${y(v) - 10}" text-anchor="middle" font-size="11" font-weight="600" fill="#334155" paint-order="stroke" stroke="#ffffff" stroke-width="3">${fmtShort(v)}${unit}</text>`;
     s += `<text x="${x(i)}" y="${height - 8}" text-anchor="middle" font-size="11" fill="#64748b">${labels[i]}</text>`;
+  });
+  return s + '</svg>';
+}
+
+export function groupedBarChart({ labels, series, width = 640, height = 280, unit = '' }) {
+  const padL = 52, padR = 14, padT = 16, padB = 30;
+  const w = width - padL - padR, h = height - padT - padB;
+  const all = series.flatMap((s) => s.values);
+  const max = Math.max(...all);
+  const hi = max * 1.12;
+  const y = (v) => padT + h - (v / hi) * h;
+  const slot = w / labels.length;
+  const bw = Math.min(30, (slot * 0.7) / series.length);
+  const ticks = niceTicks(0, hi);
+  let s = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Grafik batang berkelompok" xmlns="http://www.w3.org/2000/svg">`;
+  for (const t of ticks) {
+    s += `<line x1="${padL}" y1="${y(t)}" x2="${padL + w}" y2="${y(t)}" stroke="#e2e8f0" stroke-width="1"/>`;
+    s += `<text x="${padL - 8}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="#64748b">${fmtShort(t)}</text>`;
+  }
+  labels.forEach((label, i) => {
+    series.forEach((sr, j) => {
+      const v = sr.values[i];
+      const bx = padL + slot * i + (slot - bw * series.length) / 2 + j * bw;
+      s += `<rect x="${bx.toFixed(1)}" y="${y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(y(0) - y(v)).toFixed(1)}" rx="2" fill="${sr.color}"/>`;
+      s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${(y(v) - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="#334155" paint-order="stroke" stroke="#ffffff" stroke-width="3">${fmtShort(v)}${unit}</text>`;
+    });
+    s += `<text x="${(padL + slot * i + slot / 2).toFixed(1)}" y="${height - 8}" text-anchor="middle" font-size="11" fill="#64748b">${label}</text>`;
   });
   return s + '</svg>';
 }
@@ -45,7 +72,7 @@ export function barChart({ labels, values, width = 640, height = 260, color = '#
   const padL = 52, padR = 14, padT = 14, padB = 30;
   const w = width - padL - padR, h = height - padT - padB;
   const min = Math.min(0, ...values), max = Math.max(...values);
-  const lo = min - (max - min) * 0.05, hi = max + (max - min) * 0.1;
+  const lo = min < 0 ? min - (max - min) * 0.05 : 0, hi = max + (max - min) * 0.1;
   const y = (v) => padT + h - ((v - lo) / (hi - lo)) * h;
   const slot = w / labels.length;
   const bw = Math.min(46, slot * 0.6);
@@ -61,7 +88,7 @@ export function barChart({ labels, values, width = 640, height = 260, color = '#
     const bh = Math.abs(y(v) - y(0));
     const fill = v < 0 ? '#b91c1c' : color;
     s += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(bh, 1).toFixed(1)}" rx="3" fill="${fill}"/>`;
-    s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${(by - 6).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">${fmtShort(v)}${unit}</text>`;
+    s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${(by - 6).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="#334155" paint-order="stroke" stroke="#ffffff" stroke-width="3">${fmtShort(v)}${unit}</text>`;
     s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${height - 8}" text-anchor="middle" font-size="11" fill="#64748b">${labels[i]}</text>`;
   });
   return s + '</svg>';

@@ -122,7 +122,7 @@ export const HEADLINES_2024 = [
   { key: 'population', value: '281,6 jt', note: 'jiwa, BPS 2024' },
   { key: 'gdpNominal', value: 'Rp22.139 T', note: 'PDB, BPS 2024' },
   { key: 'gdpGrowth', value: '5,03%', note: 'pertumbuhan, BPS 2024' },
-  { key: 'poverty', value: '8,57%', note: 'miskin, Sep 2024' },
+  { key: 'poverty', label: 'Penduduk miskin', value: '8,57%', note: 'Sep 2024, BPS' },
   { key: 'unemployment', value: '4,91%', note: 'pengangguran, Agu 2024' },
   { key: 'hdi', value: '75,02', note: 'IPM, BPS 2024' },
 ];

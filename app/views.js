@@ -3,7 +3,7 @@
 // ada satu pun angka yang ditulis langsung di markup halaman.
 
 import { YEARS, SERIES, AGE_GROUPS_2024, ISLAND_SHARES_2024, PROVINCES, RELEASES, HEADLINES_2024, fmt, gdpPerCapita, tradeBalance } from './data.js';
-import { lineChart, barChart, donutChart } from './charts.js';
+import { lineChart, barChart, donutChart, groupedBarChart } from './charts.js';
 
 export function kpiCard(big, label, note) {
   return `<div class="kpi"><div class="kpi-big">${big}</div><div class="kpi-label">${label}</div><div class="kpi-note">${note}</div></div>`;
@@ -37,7 +37,7 @@ export function homeView(state) {
     </div>
   </section>
   <section class="kpi-grid" aria-label="Angka utama 2024">
-    ${HEADLINES_2024.map((h) => kpiCard(h.value, SERIES[h.key].label, h.note)).join('')}
+    ${HEADLINES_2024.map((h) => kpiCard(h.value, h.label ?? SERIES[h.key].label, h.note)).join('')}
   </section>
   <section class="duo">
     <article class="card">
@@ -102,9 +102,8 @@ export function economyView(state) {
     </article>
     <article class="card">
       <h2>Ekspor dan impor, 2020–2024</h2>
-      ${barChart({ labels: years, values: exp, color: '#0f766e' })}
       <p class="legend"><span class="swatch teal"></span>Ekspor &nbsp; <span class="swatch amber"></span>Impor</p>
-      ${barChart({ labels: years, values: imp, color: '#b45309' })}
+      ${groupedBarChart({ labels: years, series: [{ values: exp, color: '#0f766e' }, { values: imp, color: '#b45309' }] })}
       ${sourceNote('BPS, Ekspor-Impor, miliar dolar AS. Surplus dagang 2024: US$31,0 miliar.')}
     </article>
   </section>

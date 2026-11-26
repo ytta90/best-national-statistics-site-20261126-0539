@@ -35,7 +35,8 @@ const ROUTES = {
 };
 
 function route() {
-  const path = location.hash.replace(/^#/, '') || '';
+  let path = location.hash.replace(/^#/, '');
+  if (path === '/') path = '';
   return ROUTES[path] || null;
 }
 
@@ -45,9 +46,11 @@ function render() {
   const view = found ? found.view : notFoundView;
   document.title = found ? found.title : 'Tidak ditemukan | Statistik Nusantara';
   app.innerHTML = view(state);
-  const path = location.hash.replace(/^#/, '') || '';
+  let path = location.hash.replace(/^#/, '');
+  if (path === '/') path = '';
   navLinks.forEach((a) => {
-    const target = a.getAttribute('href').replace(/^#/, '') || '';
+    let target = a.getAttribute('href').replace(/^#/, '');
+    if (target === '/') target = '';
     a.classList.toggle('active', target === path);
     if (target === path) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
